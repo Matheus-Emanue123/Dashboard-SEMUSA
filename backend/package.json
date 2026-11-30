@@ -12,7 +12,8 @@
     "viep:simular": "node scripts/simular-viep.cjs",
     "viep:sincronizar": "node scripts/sincronizar-viep.cjs",
     "ieps:simular": "node scripts/simular-ieps.cjs",
-    "ieps:sincronizar": "node scripts/sincronizar-ieps.cjs"
+    "ieps:sincronizar": "node scripts/sincronizar-ieps.cjs",
+    "esus:sincronizar": "node scripts/sincronizar-esus.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.8",

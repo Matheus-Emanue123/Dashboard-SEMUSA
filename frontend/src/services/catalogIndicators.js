@@ -84,6 +84,14 @@ export const MATERNO_FICHA_INDICATORS = [
   ficha("mi36", "Taxa de aplicação da classificação de Robson", MATERNO, { unit: "%", source: "Maternidade CSSJD" }),
   ficha("mi37", "Percentual de recém-nascidos com amamentação na primeira hora de vida", MATERNO, { unit: "%", source: "Maternidade CSSJD" }),
   ficha("mi38", "Tempo de internação do RN de risco", MATERNO, { unit: "dias", source: "Maternidade CSSJD" }),
+  // e-SUS Data (BR Cursos): itens do Indicador Saúde Infantil sem ficha equivalente acima.
+  ficha("mi39", "Proporção de crianças com visita do ACS até 30 dias de vida", MATERNO, { unit: "%", frequency: "Quadrimestral", source: "e-SUS Data" }),
+  ficha("mi40", "Proporção de crianças com visita do ACS até 6 meses de vida", MATERNO, { unit: "%", frequency: "Quadrimestral", source: "e-SUS Data" }),
+  ficha("mi41", "Proporção de crianças com registro de peso e altura", MATERNO, { unit: "%", frequency: "Quadrimestral", source: "e-SUS Data" }),
+  ficha("mi42", "Proporção de crianças com vacina Penta", MATERNO, { unit: "%", frequency: "Quadrimestral", source: "e-SUS Data" }),
+  ficha("mi43", "Proporção de crianças com vacina VIP (poliomielite)", MATERNO, { unit: "%", frequency: "Quadrimestral", source: "e-SUS Data" }),
+  ficha("mi44", "Proporção de crianças com vacina SCR (tríplice viral)", MATERNO, { unit: "%", frequency: "Quadrimestral", source: "e-SUS Data" }),
+  ficha("mi45", "Proporção de crianças com vacina VPC (pneumocócica)", MATERNO, { unit: "%", frequency: "Quadrimestral", source: "e-SUS Data" }),
 ];
 
 export const CANCER_FICHA_INDICATORS = [

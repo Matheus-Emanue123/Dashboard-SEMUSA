@@ -10,6 +10,7 @@ import { AuditModule } from './audit/audit.module';
 import { AdminUsersModule } from './admin-users/admin-users.module';
 import { PowerBiViepModule } from './powerbi-viep/powerbi-viep.module';
 import { IepsDataModule } from './ieps-data/ieps-data.module';
+import { EsusDataModule } from './esus-data/esus-data.module';
 
 @Module({
   imports: [
@@ -29,6 +30,8 @@ import { IepsDataModule } from './ieps-data/ieps-data.module';
     PowerBiViepModule,
     // job mensal que coleta indicadores comparativos (Divinópolis, MG e Brasil) do IEPS Data
     IepsDataModule,
+    // coleta sob demanda (com login do usuário) dos indicadores de gestante e criança do e-SUS Data
+    EsusDataModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

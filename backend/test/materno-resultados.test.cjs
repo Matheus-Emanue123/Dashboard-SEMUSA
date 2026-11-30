@@ -7,7 +7,12 @@ const indicator = (rows, id = 'mi37') => construirResultados(rows).indicators.fi
 test('mapeamento explícito e códigos não suportados', () => {
   assert.deepEqual(Object.fromEntries(Object.entries(MAPEAMENTO_MATERNO).map(([code, x]) => [code, x.id])), { 2017:'mi37', 2097:'mi38', 2103:'mi35', 2015:'mi34', 2014:'mi36', PORTA_MEDICO:'mi32', PA_PREPARTO:'mi33', ICSAP:'mi12', PARTOS:'mi08',
     VIEP_SIFILIS_GESTANTE:'mi02', VIEP_SIFILIS_CONGENITA:'mi03', VIEP_AIDS_MENOR_1_ANO:'mi04', VIEP_MORTALIDADE_INFANTIL:'mi05', VIEP_MORTALIDADE_MATERNA:'mi06',
-    VIEP_GRAVIDEZ_ADOLESCENCIA:'mi07', VIEP_BAIXO_PESO:'mi09', VIEP_PREMATURIDADE:'mi10', VIEP_7_CONSULTAS_PRENATAL:'mi13', VIEP_PRENATAL_ATE_12_SEMANAS:'mi31' });
+    VIEP_GRAVIDEZ_ADOLESCENCIA:'mi07', VIEP_BAIXO_PESO:'mi09', VIEP_PREMATURIDADE:'mi10', VIEP_7_CONSULTAS_PRENATAL:'mi13', VIEP_PRENATAL_ATE_12_SEMANAS:'mi31',
+    ESUS_GESTANTE_AFERICAO_PA:'mi14', ESUS_GESTANTE_PESO_ALTURA:'mi15', ESUS_GESTANTE_EXAMES_1TRI:'mi17', ESUS_GESTANTE_EXAMES_3TRI:'mi18',
+    ESUS_GESTANTE_VISITAS_ACS:'mi20', ESUS_PUERPERIO_CONSULTA:'mi21', ESUS_GESTANTE_DTPA:'mi22', ESUS_PUERPERIO_VISITA_ACS:'mi23',
+    ESUS_CRIANCA_1A_CONSULTA_30D:'mi24', ESUS_CRIANCA_9_CONSULTAS_2A:'mi25',
+    ESUS_CRIANCA_VISITA_ACS_30D:'mi39', ESUS_CRIANCA_VISITA_ACS_6M:'mi40', ESUS_CRIANCA_PESO_ALTURA:'mi41', ESUS_CRIANCA_VACINA_PENTA:'mi42',
+    ESUS_CRIANCA_VACINA_VIP:'mi43', ESUS_CRIANCA_VACINA_SCR:'mi44', ESUS_CRIANCA_VACINA_VPC:'mi45' });
   // Partos do Power BI ficam fora da tela enquanto mi08 vier da planilha.
   assert.equal(MAPEAMENTO_MATERNO.VIEP_PARTOS_NORMAIS, undefined);
   for (const code of ['CRITERIOS_RN_RISCO', 'CRI_MENOR_5', 'CRI_6_A_9', 'mi37']) assert.equal(indicator([row({ codigo_indicador: code })]).latest, null);
@@ -126,3 +131,24 @@ test('ano local completo e passado não é parcial', () => {
   const r = indicator(Array.from({ length: 12 }, (_, i) => viep({ periodo_referencia: `2025-${String(i + 1).padStart(2, '0')}-01`, numerador: 1, denominador: 10 })), 'mi10');
   assert.deepEqual(r.annual.map(x => [x.label, x.partial, x.value]), [['2025', false, 10]]);
 });
+
+const esus = (codigo, periodo, numerador, denominador) => row({ codigo_indicador: codigo, periodo_referencia: periodo, tipo_atendimento: 'Geral', numerador, denominador, relatorio_fonte: 'e-SUS Data' });
+test('e-SUS: quadrimestral sem série mensal; ano fecha somando coortes de gestantes', () => {
+  const rows = [esus('ESUS_GESTANTE_DTPA', '2025-01-01', 1, 4), esus('ESUS_GESTANTE_DTPA', '2025-05-01', 2, 4), esus('ESUS_GESTANTE_DTPA', '2025-09-01', 3, 4),
+    esus('ESUS_GESTANTE_DTPA', '2099-01-01', 1, 2), row({ codigo_indicador: 'ESUS_GESTANTE_DTPA', periodo_referencia: '2025-01-01', tipo_atendimento: 'SUS', numerador: 9, denominador: 9 })];
+  const r = indicator(rows, 'mi22');
+  assert.equal(r.frequency, 'Quadrimestral');
+  assert.deepEqual(r.monthly, []);
+  assert.deepEqual(r.quadrimester.map(q => [q.period, q.label, q.partial, q.value]), [
+    ['2025-01', 'jan–abr/2025', false, 25], ['2025-05', 'mai–ago/2025', false, 50], ['2025-09', 'set–dez/2025', false, 75], ['2099-01', 'jan–abr/2099 · parcial', true, 50]]);
+  assert.equal(r.latest.period, '2099-01');
+  assert.deepEqual(r.annual.map(a => [a.period, a.partial, a.value]), [['2025', false, 50], ['2099', true, 50]]);
+  assert.equal(r.comparison, null);
+  assert.deepEqual(r.sources, ['e-SUS Data']);
+});
+test('e-SUS: criança fecha o ano pelo último quadrimestre; ano incompleto é parcial', () => {
+  const r = indicator([esus('ESUS_CRIANCA_1A_CONSULTA_30D', '2025-05-01', 10, 100), esus('ESUS_CRIANCA_1A_CONSULTA_30D', '2025-09-01', 60, 100)], 'mi24');
+  assert.deepEqual(r.annual.map(a => [a.period, a.partial, a.value]), [['2025', true, 60]]);
+  assert.equal(indicator([], 'mi24').latest, null);
+});
+

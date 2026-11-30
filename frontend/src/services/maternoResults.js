@@ -19,7 +19,7 @@ export function applyMaternoResults(catalog, response) {
       parameter: 'Não definido', parameterStatus: 'unevaluated', status: 'unevaluated', trend: '—',
       frequency: result ? (result.frequency ?? 'Mensal') : indicator.frequency,
       source: result?.sources?.length ? result.sources.join('; ') : 'Sem fonte importada',
-      limitations: 'Resumo limitado às categorias suportadas das fontes importadas (planilha e painéis VIEP). Sem avaliação de meta ou tendência.',
+      limitations: 'Resumo limitado às categorias suportadas das fontes importadas (planilha, painéis VIEP e e-SUS Data). Sem avaliação de meta ou tendência.',
       realData: true,
       updatedAt: result?.updatedAt ?? null,
       history: result ? { monthly: result.monthly, quadrimester: result.quadrimester, annual: result.annual ?? [] } : { monthly: [], quadrimester: [], annual: [] },

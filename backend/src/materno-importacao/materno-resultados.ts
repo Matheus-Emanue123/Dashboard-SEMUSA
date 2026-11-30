@@ -4,12 +4,18 @@ interface ConfigIndicador {
   id: string;
   unit: string;
   scale: number;
-  // 'viep': coletado do Power BI da Vigilância Epidemiológica (tipo_atendimento 'Geral').
-  origem?: 'viep';
+  // 'viep': coletado do Power BI da Vigilância Epidemiológica; 'esus': do e-SUS Data (BR Cursos).
+  // Os dois gravam tipo_atendimento 'Geral' / detalhamento 'Sem detalhamento'.
+  origem?: 'viep' | 'esus';
   // 'soma': contagem absoluta (soma dos numeradores) em vez de razão ponderada.
   agregacao?: 'soma';
   // 'anual': a fonte só publica um valor por ano (gravado em janeiro).
-  periodicidade?: 'anual';
+  // 'quadrimestral': um valor por quadrimestre, gravado no 1º mês (jan, mai, set); sem série mensal.
+  periodicidade?: 'anual' | 'quadrimestral';
+  // Como fechar o ano de um indicador quadrimestral. Padrão: soma numeradores e denominadores
+  // (coortes disjuntas, ex.: gestantes por DPP). 'ultimo': usa o último quadrimestre do ano, para
+  // retratos de uma mesma população (ex.: crianças até 2 anos, que aparecem em vários quadrimestres).
+  anualQuadrimestral?: 'ultimo';
   // Código IEPS_* equivalente: alimenta a série anual de Divinópolis e as linhas de MG e Brasil.
   ieps?: string;
 }
@@ -36,6 +42,25 @@ export const MAPEAMENTO_MATERNO: Record<string, ConfigIndicador> = {
   VIEP_PREMATURIDADE: { id: 'mi10', unit: '%', scale: 100, origem: 'viep', ieps: 'IEPS_PREMATURIDADE' },
   VIEP_7_CONSULTAS_PRENATAL: { id: 'mi13', unit: '%', scale: 100, origem: 'viep', ieps: 'IEPS_7_CONSULTAS_PRENATAL' },
   VIEP_PRENATAL_ATE_12_SEMANAS: { id: 'mi31', unit: '%', scale: 100, origem: 'viep', ieps: 'IEPS_PRENATAL_1_TRIMESTRE' },
+  // e-SUS Data: gestantes por quadrimestre da DPP (coortes disjuntas).
+  ESUS_GESTANTE_AFERICAO_PA: { id: 'mi14', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral' },
+  ESUS_GESTANTE_PESO_ALTURA: { id: 'mi15', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral' },
+  ESUS_GESTANTE_EXAMES_1TRI: { id: 'mi17', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral' },
+  ESUS_GESTANTE_EXAMES_3TRI: { id: 'mi18', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral' },
+  ESUS_GESTANTE_VISITAS_ACS: { id: 'mi20', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral' },
+  ESUS_PUERPERIO_CONSULTA: { id: 'mi21', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral' },
+  ESUS_GESTANTE_DTPA: { id: 'mi22', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral' },
+  ESUS_PUERPERIO_VISITA_ACS: { id: 'mi23', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral' },
+  // e-SUS Data: retrato das crianças acompanhadas no quadrimestre corrente.
+  ESUS_CRIANCA_1A_CONSULTA_30D: { id: 'mi24', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral', anualQuadrimestral: 'ultimo' },
+  ESUS_CRIANCA_9_CONSULTAS_2A: { id: 'mi25', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral', anualQuadrimestral: 'ultimo' },
+  ESUS_CRIANCA_VISITA_ACS_30D: { id: 'mi39', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral', anualQuadrimestral: 'ultimo' },
+  ESUS_CRIANCA_VISITA_ACS_6M: { id: 'mi40', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral', anualQuadrimestral: 'ultimo' },
+  ESUS_CRIANCA_PESO_ALTURA: { id: 'mi41', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral', anualQuadrimestral: 'ultimo' },
+  ESUS_CRIANCA_VACINA_PENTA: { id: 'mi42', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral', anualQuadrimestral: 'ultimo' },
+  ESUS_CRIANCA_VACINA_VIP: { id: 'mi43', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral', anualQuadrimestral: 'ultimo' },
+  ESUS_CRIANCA_VACINA_SCR: { id: 'mi44', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral', anualQuadrimestral: 'ultimo' },
+  ESUS_CRIANCA_VACINA_VPC: { id: 'mi45', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral', anualQuadrimestral: 'ultimo' },
 };
 
 // Códigos a buscar no banco: os do dashboard e os IEPS_* usados no comparativo.
@@ -62,7 +87,7 @@ const CATEGORIAS_PARTOS = [
 ] as const;
 
 function selecionar(codigo: string, rows: Row[]) {
-  if (MAPEAMENTO_MATERNO[codigo].origem === 'viep') {
+  if (MAPEAMENTO_MATERNO[codigo].origem) {
     return rows.filter(r => r.tipo_atendimento === 'Geral' && r.detalhamento === 'Sem detalhamento');
   }
   if (codigo === 'PARTOS') return rows.filter(r => CATEGORIAS_PARTOS.some(([tipo, detalhe]) => tipo === r.tipo_atendimento && detalhe === r.detalhamento));
@@ -153,12 +178,44 @@ function resultadoAnual(codigo: string, config: ConfigIndicador, selected: Row[]
     frequency: 'Anual', parameter: null, status: 'unevaluated', trend: null };
 }
 
+const quadrimestreDoMes = (mes: number) => Math.floor((mes - 1) / 4) * 4 + 1;
+
+// Fonte com um valor por quadrimestre: sem série mensal. O quadrimestre corrente (ou futuro) é
+// parcial; o ano fecha com os três quadrimestres e só depois de terminar.
+function resultadoQuadrimestral(codigo: string, config: ConfigIndicador, selected: Row[]) {
+  const hoje = new Date();
+  const atual = `${hoje.getUTCFullYear()}-${String(quadrimestreDoMes(hoje.getUTCMonth() + 1)).padStart(2, '0')}`;
+  const periodos = [...new Set(selected.map(r => r.periodo_referencia.slice(0, 7)))]
+    .filter(p => quadrimestreDoMes(Number(p.slice(5))) === Number(p.slice(5)))
+    .sort();
+  const quadrimester = periodos.map(period => {
+    const [year, start] = period.split('-').map(Number);
+    const partial = period >= atual;
+    return { period, label: `${monthName(year, start)}–${monthName(year, start + 3)}/${year}${partial ? ' · parcial' : ''}`, partial,
+      ...agregar(codigo, selected.filter(r => r.periodo_referencia.startsWith(period)), config.scale) };
+  });
+  const anos = [...new Set(periodos.map(p => p.slice(0, 4)))];
+  const annual = anos.map(ano => {
+    const doAno = periodos.filter(p => p.startsWith(ano));
+    const partial = Number(ano) >= hoje.getUTCFullYear() || doAno.length < 3;
+    const usados = config.anualQuadrimestral === 'ultimo' ? doAno.slice(-1) : doAno;
+    return { period: ano, label: `${ano}${partial ? ' · parcial' : ''}`, partial, source: null,
+      ...agregar(codigo, selected.filter(r => usados.includes(r.periodo_referencia.slice(0, 7))), config.scale) };
+  });
+  return { id: config.id, code: codigo, unit: config.unit, latest: quadrimester.slice(-1)[0] ?? null,
+    monthly: [], quadrimester, annual, comparison: null,
+    sources: [...new Set(selected.map(r => r.relatorio_fonte).filter(Boolean))],
+    updatedAt: selected.map(r => r.atualizado_em).sort().slice(-1)[0] ?? null,
+    frequency: 'Quadrimestral', parameter: null, status: 'unevaluated', trend: null };
+}
+
 export function construirResultados(rows: Row[]) {
   return { indicators: Object.entries(MAPEAMENTO_MATERNO).map(([codigo, config]) => {
     const imported = rows.filter(r => r.codigo_indicador === codigo);
     const selected = selecionar(codigo, imported);
     const ieps = config.ieps ? rows.filter(r => r.codigo_indicador === config.ieps && r.tipo_atendimento === 'Geral') : [];
     if (config.periodicidade === 'anual') return resultadoAnual(codigo, config, selected, ieps);
+    if (config.periodicidade === 'quadrimestral') return resultadoQuadrimestral(codigo, config, selected);
     // Preservar também meses sem resumo calculável; não ressuscitar um valor antigo.
     const months = [...new Set(imported.map(r => r.periodo_referencia.slice(0, 7)))].sort();
     const monthly = months.map(month => {
