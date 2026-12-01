@@ -5,6 +5,7 @@ import { apiFetch } from "../../services/api";
 import { useMaternoResults } from "../../hooks/useMaternoResults";
 import { MATERNO_PRIORITIZED_IDS } from "../../services/maternoResults";
 import CoverageChart from "../Dashboard/CoverageChart";
+import SincronizarEsusModal from "./SincronizarEsusModal";
 import SectionHeading from "../Dashboard/SectionHeading";
 import JourneyStrip from "../../components/JourneyStrip/JourneyStrip";
 import IndicatorGrid from "../../components/IndicatorGrid/IndicatorGrid";
@@ -26,6 +27,7 @@ function MaternoInfantil({ onOpenSheet }) {
   const sending = useRef(false);
   const [importing, setImporting] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const [syncOpen, setSyncOpen] = useState(false);
   const [stage, setStage] = useState("all");
   const staged = useMemo(
     () => decorateWithStage(indicators, LINE_MATERNO),
@@ -71,12 +73,20 @@ function MaternoInfantil({ onOpenSheet }) {
     }
   };
 
-  const handleLoginClick = () => {
-    alert("Abrir tela de Login");
+  const handleSyncDone = async (resultado) => {
+    setSyncOpen(false);
+    await reload();
+    const falhas = (resultado?.paineis ?? []).filter((p) => p.erro);
+    setFeedback({
+      error: falhas.length > 0,
+      message: `Sincronização do e-SUS concluída: ${resultado?.gravadas ?? 0} resultados gravados.`,
+      errors: falhas.map((p) => ({ linha: p.painel, motivo: p.erro })),
+    });
   };
 
   return (
     <div className="line-page">
+      {syncOpen && <SincronizarEsusModal onClose={() => setSyncOpen(false)} onDone={handleSyncDone} />}
       <article className="dashboard-panel">
         <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "space-between", alignItems: "flex-start" }}>
           <SectionHeading
@@ -84,10 +94,10 @@ function MaternoInfantil({ onOpenSheet }) {
             subtitle="Os indicadores percorrem gestação, parto, puerpério, recém-nascido e infância — 41 indicadores previstos"
           />
           <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "4px" }}>
-          {/* Botão Login (sincronização e-SUS Data) */}
+          {canImport && (
           <button
             type="button"
-            onClick={handleLoginClick}
+            onClick={() => setSyncOpen(true)}
             style={{
               display: "flex",
               alignItems: "center",
@@ -115,11 +125,14 @@ function MaternoInfantil({ onOpenSheet }) {
               strokeLinejoin="round"
               aria-hidden="true"
             >
-              <path d="M20 21a8 8 0 0 0-16 0" />
-              <circle cx="12" cy="8" r="4" />
+              <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" />
+              <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" />
+              <path d="M21 3v5h-5" />
+              <path d="M3 21v-5h5" />
             </svg>
-            Login
+            Sincronizar dados do e-SUS
           </button>
+          )}
           {canImport && (
             <>
               <input
@@ -166,7 +179,7 @@ function MaternoInfantil({ onOpenSheet }) {
             {feedback.errors?.length > 0 && (
               <ul style={{ maxHeight: "240px", overflowY: "auto" }}>
                 {feedback.errors.map((error, index) => (
-                  <li key={`${error.linha}-${index}`}>Linha {error.linha}: {error.motivo}</li>
+                  <li key={`${error.linha}-${index}`}>{typeof error.linha === "number" ? `Linha ${error.linha}` : error.linha}: {error.motivo}</li>
                 ))}
               </ul>
             )}
