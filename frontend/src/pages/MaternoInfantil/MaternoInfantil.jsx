@@ -71,6 +71,10 @@ function MaternoInfantil({ onOpenSheet }) {
     }
   };
 
+  const handleLoginClick = () => {
+    alert("Abrir tela de Login");
+  };
+
   return (
     <div className="line-page">
       <article className="dashboard-panel">
@@ -79,6 +83,43 @@ function MaternoInfantil({ onOpenSheet }) {
             title="Jornada do cuidado materno-infantil"
             subtitle="Os indicadores percorrem gestação, parto, puerpério, recém-nascido e infância — 41 indicadores previstos"
           />
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "4px" }}>
+          {/* Botão Login (sincronização e-SUS Data) */}
+          <button
+            type="button"
+            onClick={handleLoginClick}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
+              padding: "9px 16px",
+              backgroundColor: "#ffffff",
+              border: "1px solid #1d4e8a",
+              borderRadius: "8px",
+              fontSize: "12px",
+              fontWeight: 600,
+              color: "#1d4e8a",
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 21a8 8 0 0 0-16 0" />
+              <circle cx="12" cy="8" r="4" />
+            </svg>
+            Login
+          </button>
           {canImport && (
             <>
               <input
@@ -110,7 +151,6 @@ function MaternoInfantil({ onOpenSheet }) {
                   opacity: importing ? 0.7 : 1,
                   boxShadow: "0 2px 4px rgba(29, 78, 138, 0.2)",
                   whiteSpace: "nowrap",
-                  marginTop: "4px",
                   transition: "background-color 0.2s ease"
                 }}
               >
@@ -118,6 +158,7 @@ function MaternoInfantil({ onOpenSheet }) {
               </button>
             </>
           )}
+          </div>
         </div>
         {feedback && (
           <div role={feedback.error ? "alert" : "status"} style={{ marginBlock: "12px", overflowWrap: "anywhere" }}>
