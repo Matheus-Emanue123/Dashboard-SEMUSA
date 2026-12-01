@@ -51,6 +51,7 @@ export const MAPEAMENTO_MATERNO: Record<string, ConfigIndicador> = {
   ESUS_PUERPERIO_CONSULTA: { id: 'mi21', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral' },
   ESUS_GESTANTE_DTPA: { id: 'mi22', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral' },
   ESUS_PUERPERIO_VISITA_ACS: { id: 'mi23', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral' },
+  ESUS_GESTANTE_SAUDE_BUCAL: { id: 'mi19', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral' },
   // e-SUS Data: retrato das crianças acompanhadas no quadrimestre corrente.
   ESUS_CRIANCA_1A_CONSULTA_30D: { id: 'mi24', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral', anualQuadrimestral: 'ultimo' },
   ESUS_CRIANCA_9_CONSULTAS_2A: { id: 'mi25', unit: '%', scale: 100, origem: 'esus', periodicidade: 'quadrimestral', anualQuadrimestral: 'ultimo' },

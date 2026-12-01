@@ -37,17 +37,17 @@ test('gestante: só quadrimestres da DPP entre o ano inicial e o corrente, em or
   assert.deepEqual(quadrimestresParaColetar(disponiveis, 2026, new Date('2026-11-29T12:00:00Z')), ['Q1/2026', 'Q2/2026', 'Q3/2026']);
 });
 
-test('não coleta o que já vem da VIEP (captação precoce e 7 consultas) nem saúde bucal zerada', () => {
+test('não coleta o que já vem da VIEP (captação precoce e 7 consultas)', () => {
   const chaves = INDICADORES_ESUS.map(i => i.chave);
   assert.ok(!chaves.includes('captacao_precoce'));
   assert.ok(!chaves.includes('consultas_prenatal'));
-  assert.ok(!chaves.includes('saude_bucal_gestacao'));
+  assert.ok(chaves.includes('saude_bucal_gestacao'));
   assert.equal(new Set(INDICADORES_ESUS.map(i => i.codigo)).size, INDICADORES_ESUS.length);
 });
 
 test('extrai contagem/total por indicador, ignorando o percentage formatado', () => {
   const g = extrairObservacoes('gestante', GESTANTE, { ano: 2026, numero: 3 });
-  assert.equal(g.length, 8);
+  assert.equal(g.length, 9);
   assert.deepEqual(g.find(o => o.codigo === 'ESUS_GESTANTE_DTPA'), { codigo: 'ESUS_GESTANTE_DTPA', periodo: '2026-09-01', numerador: 1452, denominador: 2576 });
   const c = extrairObservacoes('crianca', CRIANCA, lerQuadrimestre(CRIANCA.quadrimestre_corrente));
   assert.equal(c.length, 9);

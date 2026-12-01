@@ -40,6 +40,7 @@ export const INDICADORES_ESUS: IndicadorEsus[] = [
   gestante('ESUS_PUERPERIO_CONSULTA', 'consulta_puerperio', 'mi21'),
   gestante('ESUS_GESTANTE_DTPA', 'vacina_dtpa', 'mi22'),
   gestante('ESUS_PUERPERIO_VISITA_ACS', 'visita_puerperio', 'mi23'),
+  gestante('ESUS_GESTANTE_SAUDE_BUCAL', 'saude_bucal_gestacao', 'mi19'),
   crianca('ESUS_CRIANCA_1A_CONSULTA_30D', 'primeira_consulta_30dias', 'mi24'),
   crianca('ESUS_CRIANCA_9_CONSULTAS_2A', 'nove_consultas_ate_2anos', 'mi25'),
   // mi29 pede as duas visitas na mesma criança; aqui cada visita vira uma ficha própria.
