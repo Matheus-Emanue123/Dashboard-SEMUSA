@@ -16,7 +16,7 @@
     "esus:sincronizar": "node scripts/sincronizar-esus.cjs"
   },
   "dependencies": {
-    "@nestjs/common": "^11.2.8",
+    "@nestjs/common": "^11.2.12",
     "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.2.8",
     "@nestjs/passport": "^11.0.5",
