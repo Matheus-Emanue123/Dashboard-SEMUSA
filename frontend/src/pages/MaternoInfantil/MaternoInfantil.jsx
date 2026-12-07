@@ -5,6 +5,7 @@ import { apiFetch } from "../../services/api";
 import { useMaternoResults } from "../../hooks/useMaternoResults";
 import { MATERNO_PRIORITIZED_IDS } from "../../services/maternoResults";
 import CoverageChart from "../Dashboard/CoverageChart";
+import SincronizarEsusModal from "./SincronizarEsusModal";
 import SectionHeading from "../Dashboard/SectionHeading";
 import JourneyStrip from "../../components/JourneyStrip/JourneyStrip";
 import ImportErrorDialog from "../../components/ImportErrorDialog/ImportErrorDialog";
@@ -28,6 +29,7 @@ function MaternoInfantil({ onOpenSheet }) {
   const sending = useRef(false);
   const [importing, setImporting] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const [syncOpen, setSyncOpen] = useState(false);
   const [importError, setImportError] = useState(null);
   const [stage, setStage] = useState("all");
   const staged = useMemo(
@@ -69,14 +71,66 @@ function MaternoInfantil({ onOpenSheet }) {
     }
   };
 
+  const handleSyncDone = async (resultado) => {
+    setSyncOpen(false);
+    await reload();
+    const falhas = (resultado?.paineis ?? []).filter((p) => p.erro);
+    setFeedback({
+      error: falhas.length > 0,
+      message: `Sincronização do e-SUS concluída: ${resultado?.gravadas ?? 0} resultados gravados.`,
+      errors: falhas.map((p) => ({ linha: p.painel, motivo: p.erro })),
+    });
+  };
+
   return (
     <div className="line-page">
+      {syncOpen && <SincronizarEsusModal onClose={() => setSyncOpen(false)} onDone={handleSyncDone} />}
       <article className="dashboard-panel">
         <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "space-between", alignItems: "flex-start" }}>
           <SectionHeading
             title="Jornada do cuidado materno-infantil"
             subtitle="Os indicadores percorrem gestação, parto, puerpério, recém-nascido e infância — 41 indicadores previstos"
           />
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "4px" }}>
+          {canImport && (
+          <button
+            type="button"
+            onClick={() => setSyncOpen(true)}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
+              padding: "9px 16px",
+              backgroundColor: "#ffffff",
+              border: "1px solid #1d4e8a",
+              borderRadius: "8px",
+              fontSize: "12px",
+              fontWeight: 600,
+              color: "#1d4e8a",
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" />
+              <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" />
+              <path d="M21 3v5h-5" />
+              <path d="M3 21v-5h5" />
+            </svg>
+            Sincronizar dados do e-SUS
+          </button>
+          )}
           {canImport && (
             <>
               <input
@@ -108,7 +162,6 @@ function MaternoInfantil({ onOpenSheet }) {
                   opacity: importing ? 0.7 : 1,
                   boxShadow: "0 2px 4px rgba(29, 78, 138, 0.2)",
                   whiteSpace: "nowrap",
-                  marginTop: "4px",
                   transition: "background-color 0.2s ease"
                 }}
               >
@@ -116,10 +169,18 @@ function MaternoInfantil({ onOpenSheet }) {
               </button>
             </>
           )}
+          </div>
         </div>
         {feedback && (
           <div role="status" style={{ marginBlock: "12px", overflowWrap: "anywhere" }}>
             <p>{feedback.message}</p>
+            {feedback.errors?.length > 0 && (
+              <ul style={{ maxHeight: "240px", overflowY: "auto" }}>
+                {feedback.errors.map((error, index) => (
+                  <li key={`${error.linha}-${index}`}>{typeof error.linha === "number" ? `Linha ${error.linha}` : error.linha}: {error.motivo}</li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
         {importError && (

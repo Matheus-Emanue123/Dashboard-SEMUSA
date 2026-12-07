@@ -2,7 +2,7 @@ export const LINE_SUMMARY_CARDS = [
   {
     id: "materno",
     label: "Materno-Infantil",
-    count: 41,
+    count: 48,
     color: "#2bbac2",
     background: "#e8f8fa",
   },
@@ -119,7 +119,7 @@ export const PAGE_META = {
   },
   "Materno-Infantil": {
     title: "Linha Materno-Infantil",
-    subtitle: "41 indicadores · Gestação → Infância",
+    subtitle: "48 indicadores · Gestação → Infância",
   },
   "Câncer Colorretal": {
     title: "Linha Câncer Colorretal",

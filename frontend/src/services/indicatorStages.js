@@ -55,9 +55,12 @@ const MATERNO_STAGE_IDS = {
   PUERPÉRIO: ["mi21", "mi23"],
   "RECÉM-NASCIDO": [
     "mi03", "mi04", "mi09", "mi10", "mi24", "mi28",
-    "mi29", "mi30", "mi35", "mi37", "mi38",
+    "mi29", "mi30", "mi35", "mi37", "mi38", "mi39",
   ],
-  INFÂNCIA: ["mi01", "mi05", "mi11", "mi12", "mi25", "mi26", "mi27"],
+  INFÂNCIA: [
+    "mi01", "mi05", "mi11", "mi12", "mi25", "mi26", "mi27",
+    "mi40", "mi41", "mi42", "mi43", "mi44", "mi45",
+  ],
 };
 
 const CANCER_STAGE_IDS = {
